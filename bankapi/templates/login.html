@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+    <header>
+        <title>
+            Login ApnaBank
+        </title>
+    </header>
+    <body>
+       <div>
+        <h2>Enter the Creditials to log in<h2>
+        {% if errors %}
+           <div class="alert alert-danger">
+                {% if errors.card_number %}{{ errors.card_number.0 }}<br>{% endif %}
+                {% if errors.pin %}{{ errors.pin.0 }}<br>{% endif %}
+                {% if errors.non_field_errors %}{{ errors.non_field_errors.0 }}{% endif %}
+            </div>
+        {% endif %}
+
+        <form method ="POST" action="{% url 'bankapi:user-login' %}">
+            {% csrf_token %}
+            <div>
+             <label for="card_number" class="">Card Number</label>
+            <input type ="text" name="card_number" maxlength="16" required>
+            </div>
+            <div>
+             <label for="pin" class="">PIN</label>
+            <input type ="text" name="pin" maxlength="4" required>
+            </div>
+            <button type="submit" class="">Login</button>
+            <button type="submit" class="">Signup</button>
+        </form>
+       </div>
+    <body>
+</html>
