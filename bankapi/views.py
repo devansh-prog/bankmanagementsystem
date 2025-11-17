@@ -6,8 +6,21 @@ from bankapi.models import User,Transaction
 from .decorators import require_session_user_match
 from bankapi.serializers import( UserLoginSerializer, CreditDebitSerializer,
                                 TransactionSerializer, UserSerializer,UserCreateSerializer)
-from rest_framework.serializers import Serializer
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
 class RegisterUserView(APIView):
+    @swagger_auto_schema(
+        operation_description="Resgister a user",
+        operation_summary="register",
+        request_body=UserCreateSerializer,
+        responses={
+            201:openapi.Response(
+                description="Registed successfully",
+                schema=UserCreateSerializer
+            ),
+            400: openapi.Response(description="Invalid data"),
+            },
+    )
     def post(self, request):
         serializer = UserCreateSerializer(data=request.data)
         if serializer.is_valid():
@@ -24,6 +37,18 @@ class RegisterUserView(APIView):
         return Response(serializer.errors, status=400)
     
 class LoginView(APIView):
+    @swagger_auto_schema(
+        operation_description="Login",
+        operation_summary="Login",
+        request_body=UserLoginSerializer,
+        responses={
+            200:openapi.Response(
+                description="Loged in successfully",
+                schema=UserLoginSerializer
+            ),
+            400: openapi.Response(description="Invalid data"),
+            },
+    )
     def post(self, request):
         serializer=UserLoginSerializer(data=request.data)
         if serializer.is_valid():
@@ -45,6 +70,14 @@ class LoginView(APIView):
         return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
 
 class CreditView(APIView):
+    @swagger_auto_schema(
+        request_body=CreditDebitSerializer,
+        responses={
+            200:openapi.Response(description="sucessfull"),
+            404:openapi.Response(description="Not found "),
+            400:openapi.Response(description="bad req")
+        }
+    )
     @require_session_user_match 
     def post(self, request,user_id):
         serializer=CreditDebitSerializer(data=request.data)
@@ -64,6 +97,14 @@ class CreditView(APIView):
         return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
 
 class DebitView(APIView):
+    @swagger_auto_schema(
+        request_body=CreditDebitSerializer,
+        responses={
+            200:openapi.Response(description="sucessfull"),
+            404:openapi.Response(description="Not found "),
+            400:openapi.Response(description="bad req")
+        }
+    )
     @require_session_user_match
     def post(self, request, user_id):
         serializer = CreditDebitSerializer(data=request.data)
